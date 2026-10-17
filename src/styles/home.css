@@ -440,7 +440,7 @@
 /* Pin + progreso por scroll (solo con JS y sin "reducir movimiento") */
 @media (prefers-reduced-motion: no-preference) and (min-height: 561px) {
   html.js .ch {
-    height: 250vh;
+    height: 210vh;
     --tt: clamp(0, calc((var(--in, 1) - 0.58) * 2.6), 1);
     --prog: var(--p, 1);
     --d1: clamp(0, calc((var(--p, 1) - 0.1) * 3.2), 1);
@@ -502,8 +502,20 @@
     transform: translate3d(calc((1 - var(--d1)) * 10vw), 0, 0);
   }
 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 561px) and (max-width: 860px) {
-  html.js .ch { height: 230vh; }
+/* Celular y tablet vertical: sin pin. Con el dedo, una pantalla que queda fija mientras se
+   arrastra se siente trabada; el capítulo acompaña el scroll y la secuencia ocurre al entrar
+   (el motor calcula --in y --p igual, sobre la pasada del bloque por la pantalla). */
+@media (prefers-reduced-motion: no-preference) and (max-width: 860px) {
+  html.js .ch {
+    height: auto;
+    --tt: clamp(0, calc((var(--in, 1) - 0.55) * 2.5), 1);
+  }
+  html.js .ch__stage {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
 }
 
 /* ---- 03 · Estudio ------------------------------------------------------------------ */
