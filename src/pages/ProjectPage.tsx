@@ -61,6 +61,7 @@ function Hero({ p }: { p: Project }) {
       <div className="phero__media">
         <Picture
           id={p.cover.image}
+          portraitUntil={860}
           alt={p.cover.alt}
           priority
           reveal="none"
@@ -221,6 +222,7 @@ export function ProjectPage({ slug }: { slug: string }) {
             </div>
             <Picture
               id={next.cover.image}
+              portraitUntil={860}
               alt=""
               reveal="left"
               ratio="4 / 3"

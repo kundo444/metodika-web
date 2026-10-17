@@ -78,6 +78,7 @@ export function ProjectsPage() {
                 <Link to={projectPath(p.slug)} label={p.title} className="prow__link" data-cursor="Ver proyecto">
                   <Picture
                     id={p.cover.image}
+                    portraitUntil={860}
                     alt={p.cover.alt}
                     reveal={REVEALS[i % REVEALS.length]}
                     ratio={RATIOS[v]}

@@ -33,6 +33,7 @@ function Chapter({ p, index }: { p: Project; index: number }) {
         <div className="ch__img">
           <Picture
             id={p.cover.image}
+            portraitUntil={860}
             alt={p.cover.alt}
             reveal="none"
             parallax={bleed ? 0.05 : 0}

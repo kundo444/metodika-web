@@ -75,7 +75,8 @@ export const PROJECTS: Project[] = [
       'La nave tiene fachada vidriada. Un cielorraso oscuro con luminarias lineales y circulares ordena el recorrido y separa los sectores de tecnología, hogar y calzado. Muebles con terminaciones símil madera, islas de exhibición en gris grafito y zócalos iluminados componen el espacio, con el azul de marca en accesos y puntos de atención.',
     ],
     cover: {
-      image: 'authogar-d03',
+      // escritorio: foto horizontal de alta resolucion; celular y tablet vertical: authogar-cover-p (= authogar-d03)
+      image: 'authogar-cover',
       alt: 'Eje principal del local: cielorraso oscuro con luminarias lineales y circulares, muros de televisores a la izquierda y el sector Santa Ola al fondo',
       position: '50% 86%',
     },

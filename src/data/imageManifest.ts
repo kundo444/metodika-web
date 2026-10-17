@@ -28,4 +28,6 @@ export const IMAGE_MANIFEST: Record<string, ImageMeta> = {
   'oficinas-a04': { w: 720, h: 1280, color: '#726d6a', widths: [480, 720] },
   'oficinas-a01': { w: 720, h: 1280, color: '#78756b', widths: [480, 720] },
   'oficinas-a03': { w: 720, h: 535, color: '#8e9298', widths: [480, 720] },
+  'authogar-cover': { w: 2000, h: 1125, color: '#4d4a4b', widths: [480, 768, 1080, 1440, 1920, 2000] },
+  'authogar-cover-p': { w: 960, h: 1280, color: '#343339', widths: [480, 768, 960] },
 };

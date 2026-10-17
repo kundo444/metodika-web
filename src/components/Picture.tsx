@@ -20,6 +20,7 @@ export function Picture({
   className,
   style,
   cursor,
+  portraitUntil,
   children,
 }: {
   id: string;
@@ -35,11 +36,19 @@ export function Picture({
   className?: string;
   style?: CSSProperties;
   cursor?: string;
+  /**
+   * Ancho maximo (px) hasta el que se usa la version <id>-p con los mismos `sizes` de la imagen.
+   * Sirve para dar una foto propia al escritorio sin alterar lo que ya se ve en celular y tablet vertical.
+   * Sin este prop, <id>-p se usa hasta 760 px a ancho completo (direccion de arte de la portada).
+   */
+  portraitUntil?: number;
   children?: ReactNode;
 }) {
   const m = imageMeta(id);
   // Direccion de arte mobile: si existe un recorte vertical ("<id>-p") se usa en pantallas angostas.
   const portrait = hasImage(`${id}-p`);
+  const pMedia = `(max-width: ${portraitUntil ?? 760}px)`;
+  const pSizes = portraitUntil ? sizes : '100vw';
   const mid = m.widths.find((w) => w >= 1080) ?? m.widths[m.widths.length - 1];
   const st: CSSProperties = {
     '--ar': ratio ?? `${m.w} / ${m.h}`,
@@ -57,8 +66,8 @@ export function Picture({
       <div className="media__clip">
         <div className="media__shift" data-parallax={parallax || undefined}>
           <picture>
-            {portrait ? <source media="(max-width: 760px)" type="image/avif" srcSet={srcSet(`${id}-p`, 'avif')} sizes="100vw" /> : null}
-            {portrait ? <source media="(max-width: 760px)" type="image/webp" srcSet={srcSet(`${id}-p`, 'webp')} sizes="100vw" /> : null}
+            {portrait ? <source media={pMedia} type="image/avif" srcSet={srcSet(`${id}-p`, 'avif')} sizes={pSizes} /> : null}
+            {portrait ? <source media={pMedia} type="image/webp" srcSet={srcSet(`${id}-p`, 'webp')} sizes={pSizes} /> : null}
             <source type="image/avif" srcSet={srcSet(id, 'avif')} sizes={sizes} />
             <source type="image/webp" srcSet={srcSet(id, 'webp')} sizes={sizes} />
             <img

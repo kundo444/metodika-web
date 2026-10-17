@@ -63,6 +63,10 @@ generan solos. Los proyectos con `placeholder: true` llevan `noindex`, no entran
    original), reescribe `src/data/imageManifest.ts` y crea las imágenes para redes de cada proyecto. Las fotos no se retocan.
 3. Para fotos a pantalla completa en mobile podés sumar un recorte vertical `<id>-p` (ver `tools/build_portrait.py`): se usa
    automáticamente en pantallas angostas (dirección de arte mobile).
+4. Para sumar **una sola foto** sin reprocesar todo: `python tools/add_photo.py <id> <archivo>`. Con
+   `python tools/add_photo.py <id>-p --copy-from <id-anterior>` se conserva en celular (hasta 860 px, prop
+   `portraitUntil`) la foto que ya estaba, y la nueva se usa solo en escritorio. Así se cargó la portada horizontal de
+   Authogar (`authogar-cover`, original en `tools/sources/`).
 Nunca se deforman: todas se recortan con `object-fit: cover` y reservan su relación de aspecto (sin saltos de layout).
 
 > **Importante — resolución de las fotos cargadas:** las fotos recibidas llegaron comprimidas por WhatsApp (máximo
