@@ -493,13 +493,32 @@
   html.js .ch__prov {
     opacity: clamp(0, calc(var(--p, 1) * 12 - 2), 1);
   }
-  /* imagen secundaria: entra con fundido y desplazamiento */
+  /* imagen secundaria: se descubre desde un borde mientras se desliza. En lugar de recortarla
+     (clip-path, se redibuja en cada cuadro) se corre la ventana y la foto en sentidos opuestos:
+     se ve igual que una máscara y son solo capas compuestas. */
+  html.js .ch__dpic .media__clip,
+  html.js .ch__dpic .media__shift picture {
+    transition: none;
+    will-change: transform;
+  }
   html.js .ch__detail {
-    opacity: var(--d1);
     transform: translate3d(0, calc((1 - var(--d1)) * 48px), 0);
   }
+  html.js .ch--bleed .ch__dpic .media__clip {
+    transform: translate3d(0, calc((1 - var(--d1)) * 100%), 0);
+  }
+  html.js .ch--bleed .ch__dpic .media__shift picture {
+    transform: translate3d(0, calc((var(--d1) - 1) * 100%), 0);
+  }
+  /* proyecto enmarcado: entra de costado */
   html.js .ch--frame .ch__detail {
-    transform: translate3d(calc((1 - var(--d1)) * 10vw), 0, 0);
+    transform: translate3d(calc((1 - var(--d1)) * 14vw), 0, 0);
+  }
+  html.js .ch--frame .ch__dpic .media__clip {
+    transform: translate3d(calc((var(--d1) - 1) * 100%), 0, 0);
+  }
+  html.js .ch--frame .ch__dpic .media__shift picture {
+    transform: translate3d(calc((1 - var(--d1)) * 100%), 0, 0);
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 561px) and (max-width: 860px) {

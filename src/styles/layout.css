@@ -15,13 +15,14 @@
   position: relative;
   width: 100%;
   aspect-ratio: var(--ar, 4 / 3);
-  background: var(--img-bg, #444);
   overflow: hidden;
 }
+/* el color de carga va en la ventana (no en la caja) para que se descubra junto con la foto */
 .media__clip {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background: var(--img-bg, #444);
   clip-path: inset(0 0 0 0);
 }
 .media__shift {

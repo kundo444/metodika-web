@@ -98,16 +98,24 @@
   html.js .media[data-rv='img-center']:not(.is-in) .media__clip { clip-path: inset(50% 50% 50% 50%); }
 
   /* Pantallas táctiles: el recorte animado de una foto grande se redibuja en cada cuadro
-     mientras el dedo arrastra la página. Ahí la imagen sube y aparece (solo capas compuestas). */
+     mientras el dedo arrastra la página. Ahí la misma entrada desde el costado se arma
+     corriendo la ventana y la foto en sentidos opuestos (solo capas compuestas). */
   @media (hover: none) {
-    html.js .media[data-rv^='img-'] .media__clip {
-      transition: opacity 0.8s var(--ease) var(--d, 0s), transform var(--rv-mask) var(--ease-out) var(--d, 0s);
+    html.js .media[data-rv^='img-'] .media__clip,
+    html.js .media[data-rv^='img-'] .media__shift picture {
+      transition: transform var(--rv-mask) var(--ease-io) var(--d, 0s);
     }
-    html.js .media[data-rv^='img-']:not(.is-in) .media__clip {
-      clip-path: none;
-      opacity: 0;
-      transform: translate3d(0, 28px, 0);
-    }
+    html.js .media[data-rv^='img-']:not(.is-in) .media__clip { clip-path: none; }
+    html.js .media[data-rv='img-left']:not(.is-in) .media__clip { transform: translate3d(-100%, 0, 0); }
+    html.js .media[data-rv='img-left']:not(.is-in) .media__shift picture { transform: translate3d(100%, 0, 0); }
+    html.js .media[data-rv='img-right']:not(.is-in) .media__clip { transform: translate3d(100%, 0, 0); }
+    html.js .media[data-rv='img-right']:not(.is-in) .media__shift picture { transform: translate3d(-100%, 0, 0); }
+    html.js .media[data-rv='img-up']:not(.is-in) .media__clip { transform: translate3d(0, 100%, 0); }
+    html.js .media[data-rv='img-up']:not(.is-in) .media__shift picture { transform: translate3d(0, -100%, 0); }
+    html.js .media[data-rv='img-down']:not(.is-in) .media__clip { transform: translate3d(0, -100%, 0); }
+    html.js .media[data-rv='img-down']:not(.is-in) .media__shift picture { transform: translate3d(0, 100%, 0); }
+    html.js .media[data-rv='img-center']:not(.is-in) .media__clip { transform: scale(0.5); }
+    html.js .media[data-rv='img-center']:not(.is-in) .media__shift picture { transform: scale(2); }
   }
 
   /* ---- Repliegue entre secciones ----------------------------------------------
