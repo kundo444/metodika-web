@@ -295,6 +295,26 @@
   .pmeta__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pmeta__label, .pmeta__body { grid-column: 1 / 13; }
 }
+/* escritorio: el resumen y el texto se leen en paralelo en lugar de apilarse en media pantalla */
+@media (min-width: 1024px) {
+  .pmeta__body {
+    grid-column: 4 / 13;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: calc(var(--gap) * 2);
+    align-content: start;
+    max-width: none;
+  }
+  .pmeta__body > * {
+    grid-column: 2;
+    max-width: 58ch;
+  }
+  .pmeta__body > .pmeta__lead {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin-bottom: 0;
+  }
+}
 
 .pgal {
   position: relative;

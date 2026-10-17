@@ -57,6 +57,9 @@
   justify-content: space-between;
   gap: 24px;
   height: var(--header-h);
+  /* mismo ancho que .container: en monitores grandes el menú se alinea con el contenido */
+  max-width: var(--maxw);
+  margin-inline: auto;
   padding-inline: var(--m);
   max-width: var(--maxw);
   margin-inline: auto;

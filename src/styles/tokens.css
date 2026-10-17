@@ -35,8 +35,10 @@
   /* Retícula y espacio */
   --m: clamp(20px, 4.4vw, 80px); /* margen lateral */
   --gap: clamp(12px, 1.6vw, 28px);
-  --sec: clamp(72px, 11vw, 176px); /* respiración entre secciones */
-  --sec-s: clamp(48px, 7vw, 104px);
+  /* respiración entre secciones. En celular quedan en el mínimo; en PC crecen hasta un tope
+     que no deja huecos de más de ~270 px entre bloques. */
+  --sec: clamp(72px, 8.5vw, 136px);
+  --sec-s: clamp(48px, 5.5vw, 88px);
   --maxw: 2000px;
 
   /* Movimiento */
