@@ -446,9 +446,7 @@
     --d1: clamp(0, calc((var(--p, 1) - 0.1) * 3.2), 1);
     --mt: clamp(0, calc(var(--p, 1) * 9), 1);
   }
-  /* capas que cambian en cada cuadro mientras el capítulo está fijo */
-  html.js .ch__img,
-  html.js .ch__detail,
+  /* la foto de portada cambia de escala en cada cuadro mientras el capítulo está fijo */
   html.js .ch__cover .media__shift picture {
     will-change: transform;
   }
@@ -459,19 +457,17 @@
     height: 100svh;
     min-height: 0;
   }
-  /* la imagen "se abre" a pantalla completa al entrar. Escala (capa compuesta) en lugar de
-     clip-path: el recorte por cuadro obligaba a redibujar una foto de pantalla completa. */
+  /* la imagen "se abre" a pantalla completa al entrar */
   html.js .ch--bleed .ch__img {
-    transform: scale(calc(0.84 + var(--in, 1) * 0.16));
-    transform-origin: 50% 100%;
+    clip-path: inset(calc((1 - var(--in, 1)) * 14%) calc((1 - var(--in, 1)) * 11%) 0 calc((1 - var(--in, 1)) * 11%));
   }
   html.js .ch--bleed .ch__cover .media__shift picture {
     transform: scale(calc(1.2 - var(--in, 1) * 0.12 + var(--p, 0) * 0.07));
     transition: none;
   }
   html.js .ch--frame .ch__img {
-    opacity: clamp(0, calc(var(--in, 1) * 1.6 - 0.3), 1);
-    transform: translate3d(0, calc(var(--p, 0) * -5vh), 0) scale(calc(0.9 + var(--in, 1) * 0.1));
+    clip-path: inset(calc((1 - var(--in, 1)) * 50%) calc((1 - var(--in, 1)) * 50%) calc((1 - var(--in, 1)) * 50%) calc((1 - var(--in, 1)) * 50%));
+    transform: translate3d(0, calc(var(--p, 0) * -5vh), 0);
   }
   html.js .ch--frame .ch__cover .media__shift picture {
     transform: scale(calc(1.14 - var(--in, 1) * 0.1 + var(--p, 0) * 0.04));
@@ -493,32 +489,14 @@
   html.js .ch__prov {
     opacity: clamp(0, calc(var(--p, 1) * 12 - 2), 1);
   }
-  /* imagen secundaria: se descubre desde un borde mientras se desliza. En lugar de recortarla
-     (clip-path, se redibuja en cada cuadro) se corre la ventana y la foto en sentidos opuestos:
-     se ve igual que una máscara y son solo capas compuestas. */
-  html.js .ch__dpic .media__clip,
-  html.js .ch__dpic .media__shift picture {
-    transition: none;
-    will-change: transform;
-  }
+  /* imagen secundaria: entra con máscara y desplazamiento */
   html.js .ch__detail {
+    clip-path: inset(calc((1 - var(--d1)) * 100%) 0 0 0);
     transform: translate3d(0, calc((1 - var(--d1)) * 48px), 0);
   }
-  html.js .ch--bleed .ch__dpic .media__clip {
-    transform: translate3d(0, calc((1 - var(--d1)) * 100%), 0);
-  }
-  html.js .ch--bleed .ch__dpic .media__shift picture {
-    transform: translate3d(0, calc((var(--d1) - 1) * 100%), 0);
-  }
-  /* proyecto enmarcado: entra de costado */
   html.js .ch--frame .ch__detail {
+    clip-path: inset(0 calc((1 - var(--d1)) * 100%) 0 0);
     transform: translate3d(calc((1 - var(--d1)) * 14vw), 0, 0);
-  }
-  html.js .ch--frame .ch__dpic .media__clip {
-    transform: translate3d(calc((var(--d1) - 1) * 100%), 0, 0);
-  }
-  html.js .ch--frame .ch__dpic .media__shift picture {
-    transform: translate3d(calc((1 - var(--d1)) * 100%), 0, 0);
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 561px) and (max-width: 860px) {
