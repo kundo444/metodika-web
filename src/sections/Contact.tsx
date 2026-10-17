@@ -7,7 +7,7 @@ import { SITE } from '../data/site';
 export function Contact() {
   const c = HOME.contact;
   return (
-    <section id="contacto" className="contact th-terra" data-theme-zone="terracotta" data-section="contacto" data-exit="recede" aria-label={c.label}>
+    <section id="contacto" className="contact th-terra" data-theme-zone="terracotta" data-section="contacto" aria-label={c.label}>
       <KModular className="contact__mod" />
       <div className="container contact__in">
         <Reveal as="p" kind="fade" className="label">

@@ -110,7 +110,7 @@ export function ProjectPage({ slug }: { slug: string }) {
     <>
       <Hero p={p} />
 
-      <section className="pmeta th-paper" data-theme-zone="light" data-section="proyectos" aria-label="Datos del proyecto">
+      <section className="pmeta th-paper" data-theme-zone="light" data-section="proyectos" data-exit="recede" aria-label="Datos del proyecto">
         <div className="container">
           <dl className="pmeta__facts">
             {facts.map(([k, v], i) => (

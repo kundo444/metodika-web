@@ -82,6 +82,7 @@
 }
 
 .pl {
+  position: relative;
   padding-bottom: var(--sec);
 }
 .pl__list {
@@ -173,6 +174,7 @@
 }
 
 .pcta {
+  position: relative;
   padding-block: var(--sec);
 }
 .pcta__in {
@@ -251,6 +253,7 @@
 }
 
 .pmeta {
+  position: relative;
   padding-block: var(--sec-s) var(--sec);
 }
 .pmeta__facts {
@@ -280,9 +283,10 @@
   color: var(--muted);
 }
 .pmeta__lead {
-  font-size: var(--t-statement);
-  line-height: 1.2;
-  letter-spacing: -0.012em;
+  /* resumen de la ficha: un paso por debajo de la frase de presentación del home */
+  font-size: clamp(1.35rem, 1rem + 1.3vw, 2.15rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
   color: var(--fg);
   max-width: 24ch;
   margin-bottom: clamp(8px, 2vw, 24px);
@@ -293,6 +297,7 @@
 }
 
 .pgal {
+  position: relative;
   padding-bottom: var(--sec);
   display: flex;
   flex-direction: column;

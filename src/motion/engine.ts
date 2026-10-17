@@ -224,8 +224,9 @@ export function initMotion(root: ParentNode = document): () => void {
 
   /* --- Salida: --x 0..1 ------------------------------------------- */
   // data-exit          -> cuanto del elemento ya salio por arriba (portadas de alto completo)
-  // data-exit="recede" -> 0 cuando su borde inferior toca el pie de la pantalla, 1 cuando llega arriba:
-  //                       la seccion se repliega mientras la siguiente la cubre.
+  // data-exit="recede" -> 0 mientras su borde inferior esta por debajo del 60 % de la pantalla, 1 cuando
+  //                       llega arriba: la seccion se repliega mientras la siguiente la cubre. El umbral
+  //                       evita que un bloque corto quede atenuado mientras todavia se lee.
   const exits: ExitItem[] = [];
   if (!reduced) {
     root.querySelectorAll<HTMLElement>('[data-exit]').forEach((el) =>
@@ -261,7 +262,9 @@ export function initMotion(root: ParentNode = document): () => void {
     for (const item of exits) {
       const r = item.el.getBoundingClientRect();
       if (r.bottom < -40 || r.top > s.vh) continue;
-      const x = item.recede ? clamp(1 - r.bottom / s.vh, 0, 1) : clamp(-r.top / Math.max(r.height, 1), 0, 1);
+      const x = item.recede
+        ? clamp(1 - r.bottom / (s.vh * 0.6), 0, 1)
+        : clamp(-r.top / Math.max(r.height, 1), 0, 1);
       ex.push({ item, x });
     }
     // 2) escrituras

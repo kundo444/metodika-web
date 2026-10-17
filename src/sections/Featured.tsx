@@ -103,7 +103,7 @@ function Chapter({ p, index }: { p: Project; index: number }) {
 export function Featured() {
   const c = HOME.featured;
   return (
-    <section id="proyectos" className="featured th-black" data-theme-zone="dark" data-section="proyectos" aria-label={c.label}>
+    <section id="proyectos" className="featured th-black" data-theme-zone="dark" data-section="proyectos" data-exit="recede" aria-label={c.label}>
       <div className="container featured__head">
         <Reveal as="p" kind="fade" className="label">
           <span className="label__n">02</span> {c.label}

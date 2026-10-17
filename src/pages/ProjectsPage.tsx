@@ -36,7 +36,7 @@ export function ProjectsPage() {
 
   return (
     <>
-      <section className="plhead th-paper" data-theme-zone="light" data-section="proyectos" aria-labelledby="pl-title">
+      <section className="plhead th-paper" data-theme-zone="light" data-section="proyectos" data-exit="recede" aria-labelledby="pl-title">
         <div className="container">
           <Reveal as="p" kind="fade" className="label">
             <span className="label__n">—</span> Portfolio
