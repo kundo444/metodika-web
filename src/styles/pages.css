@@ -575,3 +575,39 @@
 @media (max-width: 560px) {
   .pcmp__pair { grid-template-columns: 1fr; gap: 28px; }
 }
+
+/* ---- Proporciones de escritorio: listado, galerías y fichas ------------------------
+   Las fotos verticales (4:5) en 7-8 columnas medían más que la pantalla y las de ancho
+   completo la cubrían entera. Se ajustan los anchos por columna y se pone un tope de
+   alto; el recorte sigue siendo object-fit: cover. El celular no cambia. */
+@media (min-width: 861px) {
+  .prow__t { font-size: clamp(1.4rem, 2.3vw, 2.25rem); }
+  .pmeta__lead { font-size: clamp(1.35rem, 0.9rem + 1vw, 1.9rem); }
+
+  .prow--a .prow__pic { grid-column: 1 / 8; }
+  .prow--a .prow__meta { grid-column: 8 / 13; padding-left: clamp(16px, 2vw, 40px); }
+  .prow--b .prow__pic { grid-column: 7 / 13; }
+  .prow--b .prow__meta { grid-column: 1 / 6; }
+  .prow--c .prow__pic { grid-column: 3 / 11; }
+  .prow--c .prow__meta { grid-column: 3 / 11; }
+
+  .g--full {
+    width: 100%;
+    max-width: var(--maxw);
+    margin-inline: auto;
+    padding-inline: var(--m);
+  }
+  .g--full .g__cap { padding-inline: 0; }
+  .pgal .media,
+  .pcmp .media { max-height: 82vh; }
+
+  .g--pair .g__a { grid-column: 1 / 6; }
+  .g--pair .g__b { grid-column: 7 / 10; }
+  .g--pair.is-flip .g__a { grid-column: 8 / 13; }
+  .g--pair.is-flip .g__b { grid-column: 4 / 7; }
+
+  .g--offset .g__img { grid-column: 2 / 7; }
+  .g--offset .g__note { grid-column: 8 / 12; }
+  .g--offset.is-right .g__img { grid-column: 7 / 12; }
+  .g--offset.is-right .g__note { grid-column: 2 / 6; }
+}

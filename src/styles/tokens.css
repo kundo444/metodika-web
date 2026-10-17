@@ -113,3 +113,11 @@
   background: var(--bg);
   color: var(--fg);
 }
+
+/* Escritorio (desde 861 px): textos de lectura un paso más contenidos. En celular rigen los valores de arriba. */
+@media (min-width: 861px) {
+  :root {
+    --t-lead: clamp(1.15rem, 0.9rem + 0.55vw, 1.4rem);
+    --t-statement: clamp(1.4rem, 0.9rem + 1.2vw, 2.2rem);
+  }
+}

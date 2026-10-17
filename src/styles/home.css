@@ -843,11 +843,25 @@
 }
 /* monitores grandes: la foto de Estudio cede una columna para no superar en alto al texto */
 @media (min-width: 1680px) {
-  .studio__fig {
-    grid-column: 1 / 6;
-  }
   .studio__head,
   .studio__text {
     grid-column: 7 / 12;
   }
+}
+
+/* ---- Proporciones de escritorio: titulares y fotos -------------------------------- */
+@media (min-width: 861px) {
+  .ch__title { font-size: calc(clamp(2rem, 4.6vw, 4.75rem) * var(--fit, 1)); }
+  .svc__t { font-size: clamp(1.2rem, 1.9vw, 2rem); }
+  .principle__t { font-size: clamp(1.2rem, 1.6vw, 1.6rem); }
+  .contact__mail { font-size: clamp(1.2rem, 0.5rem + 2.2vw, 2.4rem); }
+
+  /* tira de fotos del proyecto enmarcado: acompaña a la principal en lugar de taparla */
+  .ch--frame .ch__detail { width: min(34vw, 600px); }
+
+  /* Estudio: la foto ocupa cinco columnas y no supera el alto de la pantalla */
+  .studio__fig { grid-column: 1 / 6; }
+  .studio__head,
+  .studio__text { grid-column: 7 / 13; }
+  .studio__lead { max-width: 36ch; }
 }
