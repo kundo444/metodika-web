@@ -27,10 +27,11 @@
 .media__shift {
   position: absolute;
   inset: 0;
-  will-change: transform;
 }
+/* solo las imágenes con parallax se mueven en cada cuadro: solo ellas reservan capa propia */
 .media--px .media__shift {
   inset: calc(var(--px, 0.06) * -100%) 0;
+  will-change: transform;
 }
 .media__shift picture {
   display: block;

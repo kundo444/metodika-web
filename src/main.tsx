@@ -1,5 +1,6 @@
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
+import { initSmoothWheel } from './motion/engine';
 import { RouterProvider } from './router/Router';
 import { ROUTER_MODE } from './router/routes';
 import './styles/index.css';
@@ -23,3 +24,5 @@ else createRoot(rootEl).render(tree);
 
 // Señal para el script de cabecera: el JS arrancó, el contenido puede usar estados animados.
 window.__mtk = true;
+
+initSmoothWheel();

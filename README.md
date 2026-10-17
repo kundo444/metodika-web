@@ -101,8 +101,10 @@ tools/         generacion de imagenes, fuentes, logo y favicons (Python)
 ```
 
 ### Motor de movimiento (`src/motion/engine.ts`)
-El scroll es **nativo**: no se secuestra ni se suaviza. Un único listener + un bucle `requestAnimationFrame`, lecturas
-antes que escrituras, y solo se animan `transform`, `opacity` y `clip-path`. Se activa por atributos `data-*`:
+El scroll es **nativo** en pantallas táctiles. Con mouse o trackpad la rueda se suaviza levemente (`initSmoothWheel`, ~250 ms de
+desaceleración); teclado, barra de desplazamiento y anclas no se tocan, y con *reducir movimiento* no se activa. Un único listener + un bucle `requestAnimationFrame`, lecturas
+antes que escrituras, y lo que cambia en cada cuadro usa solo `transform` y `opacity` (el `clip-path` queda para revelados
+puntuales en escritorio). Se activa por atributos `data-*`:
 
 - `data-rv="up|fade|line|lines|words|img-up|img-left|img-right|img-down|img-center"` — revelado al entrar.
 - `data-parallax="0.06"` — desplazamiento interno de la imagen, acotado a ±6 % de su alto.

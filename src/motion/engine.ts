@@ -2,7 +2,8 @@
  * Motor de movimiento nativo (sin dependencias).
  *
  * Principios:
- *  - Scroll nativo siempre: no se intercepta ni se "secuestra" el desplazamiento.
+ *  - Scroll nativo: en pantallas tactiles nunca se intercepta. Con mouse/trackpad la rueda
+ *    se suaviza levemente (initSmoothWheel); teclado, barra y anclas siguen siendo nativos.
  *  - Un único listener de scroll + un único bucle rAF para todo el sitio.
  *  - Lecturas de layout primero, escrituras después (sin thrash).
  *  - Solo se animan `transform`, `opacity` y `clip-path`.
@@ -112,7 +113,8 @@ export function onZoneChange(fn: ZoneFn): () => void {
   };
 }
 
-function updateZones(probeY: number) {
+/** Lectura: zona bajo la cabecera. Se llama en la fase de lecturas del cuadro. */
+function measureZone(probeY: number): HTMLElement | null {
   let found: HTMLElement | null = null;
   for (const el of zoneEls) {
     const r = el.getBoundingClientRect();
@@ -121,6 +123,10 @@ function updateZones(probeY: number) {
       // la última coincidencia gana (permite zonas anidadas)
     }
   }
+  return found;
+}
+
+function applyZone(found: HTMLElement | null) {
   if (found) zoneReady = true;
   const next: ZoneInfo = found
     ? { theme: found.dataset.themeZone || 'dark', section: found.dataset.section || '' }
@@ -155,6 +161,7 @@ interface ExitItem {
 
 export function initMotion(root: ParentNode = document): () => void {
   if (!isBrowser) return () => {};
+  stopWheel(); // una pagina nueva arranca sin inercia pendiente de la anterior
   const html = document.documentElement;
   const reduced = prefersReducedMotion() || html.classList.contains('rm');
   const disposers: Array<() => void> = [];
@@ -248,6 +255,8 @@ export function initMotion(root: ParentNode = document): () => void {
       const e = clamp(1 - r.top / s.vh, 0, 1);
       st.push({ item, p, e });
     }
+    // la zona se mide junto con el resto: medir despues de escribir forzaria un recalculo por cuadro
+    const zone = measureZone(Math.min(48, s.vh * 0.08));
     const ex: Array<{ item: ExitItem; x: number }> = [];
     for (const item of exits) {
       const r = item.el.getBoundingClientRect();
@@ -259,6 +268,7 @@ export function initMotion(root: ParentNode = document): () => void {
     for (const { item, x } of ex) {
       const xv = Math.round(x * 1000) / 1000;
       if (xv !== item.x) {
+        if (item.recede) item.el.classList.toggle('is-exiting', xv > 0 && xv < 1);
         item.x = xv;
         item.el.style.setProperty('--x', String(xv));
       }
@@ -282,7 +292,7 @@ export function initMotion(root: ParentNode = document): () => void {
         item.el.style.setProperty('--in', String(ev));
       }
     }
-    updateZones(Math.min(48, s.vh * 0.08));
+    applyZone(zone);
   };
 
   if (reduced) {
@@ -304,7 +314,10 @@ export function initMotion(root: ParentNode = document): () => void {
   return () => {
     disposers.forEach((d) => d());
     parallax.forEach((p) => (p.el.style.transform = ''));
-    exits.forEach((x) => x.el.style.removeProperty('--x'));
+    exits.forEach((x) => {
+      x.el.style.removeProperty('--x');
+      x.el.classList.remove('is-exiting');
+    });
   };
 }
 
@@ -314,6 +327,7 @@ export function initMotion(root: ParentNode = document): () => void {
 
 export function scrollToTop(smooth = true) {
   if (!isBrowser) return;
+  stopWheel();
   window.scrollTo({ top: 0, behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto' });
 }
 
@@ -321,7 +335,95 @@ export function scrollToId(id: string, smooth = true): boolean {
   if (!isBrowser) return false;
   const el = document.getElementById(id);
   if (!el) return false;
+  stopWheel();
   const top = el.getBoundingClientRect().top + window.scrollY - 0;
   window.scrollTo({ top, behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto' });
   return true;
+}
+
+/* ------------------------------------------------------------------ */
+/* Rueda suave                                                         */
+/* ------------------------------------------------------------------ */
+/*
+ * Solo para mouse/trackpad en escritorio y sin "reducir movimiento". Cada giro de la rueda
+ * mueve un objetivo y la pagina lo alcanza con una desaceleracion corta (~250 ms), en lugar
+ * de saltar de a 100 px. En pantallas tactiles el scroll sigue siendo el del sistema: su
+ * inercia ya es fluida y cualquier capa encima la empeora. Teclado, barra de desplazamiento,
+ * anclas y lectores de pantalla no pasan por aqui.
+ */
+
+const WHEEL_EASE = 0.2; // fraccion del recorrido pendiente que se cubre en cada cuadro de 60 Hz
+let wheelOn = false;
+let wheelRaf = 0;
+let wheelTarget = 0;
+let wheelCurrent = 0;
+let wheelLast = 0;
+
+function stopWheel() {
+  if (wheelRaf) cancelAnimationFrame(wheelRaf);
+  wheelRaf = 0;
+}
+
+function maxScroll() {
+  return document.documentElement.scrollHeight - window.innerHeight;
+}
+
+function wheelStep(now: number) {
+  const dt = Math.min(64, now - wheelLast || 16.7);
+  wheelLast = now;
+  // independiente de la frecuencia de refresco: a 120 Hz cada paso cubre menos
+  const k = 1 - Math.pow(1 - WHEEL_EASE, dt / 16.7);
+  wheelCurrent += (wheelTarget - wheelCurrent) * k;
+  if (Math.abs(wheelTarget - wheelCurrent) < 0.5) {
+    wheelCurrent = wheelTarget;
+    wheelRaf = 0;
+  } else {
+    wheelRaf = requestAnimationFrame(wheelStep);
+  }
+  window.scrollTo(0, wheelCurrent);
+}
+
+/** Algun ancestro del puntero puede desplazarse por su cuenta en esa direccion. */
+function scrollsInside(target: EventTarget | null, dy: number): boolean {
+  let el = target instanceof Element ? target : null;
+  while (el && el !== document.body && el !== document.documentElement) {
+    if (el.scrollHeight > el.clientHeight) {
+      const oy = getComputedStyle(el).overflowY;
+      if (oy === 'auto' || oy === 'scroll') {
+        if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight) return true;
+      }
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
+function onWheel(e: WheelEvent) {
+  const html = document.documentElement;
+  if (e.defaultPrevented || e.ctrlKey || html.classList.contains('menu-open')) return;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+  if (!dy || scrollsInside(e.target, dy)) return;
+  e.preventDefault();
+  if (!wheelRaf) {
+    // otra fuente movio la pagina (teclado, barra, ancla): se parte de donde esta
+    wheelCurrent = wheelTarget = window.scrollY;
+    wheelLast = performance.now();
+    wheelRaf = requestAnimationFrame(wheelStep);
+  }
+  wheelTarget = clamp(wheelTarget + dy, 0, maxScroll());
+}
+
+export function initSmoothWheel(): () => void {
+  if (!isBrowser || wheelOn || prefersReducedMotion() || !canHover()) return () => {};
+  wheelOn = true;
+  const html = document.documentElement;
+  html.classList.add('sw-on');
+  window.addEventListener('wheel', onWheel, { passive: false });
+  return () => {
+    wheelOn = false;
+    stopWheel();
+    html.classList.remove('sw-on');
+    window.removeEventListener('wheel', onWheel);
+  };
 }

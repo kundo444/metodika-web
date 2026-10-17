@@ -97,6 +97,19 @@
   html.js .media[data-rv='img-right']:not(.is-in) .media__clip { clip-path: inset(0 0 0 100%); }
   html.js .media[data-rv='img-center']:not(.is-in) .media__clip { clip-path: inset(50% 50% 50% 50%); }
 
+  /* Pantallas táctiles: el recorte animado de una foto grande se redibuja en cada cuadro
+     mientras el dedo arrastra la página. Ahí la imagen sube y aparece (solo capas compuestas). */
+  @media (hover: none) {
+    html.js .media[data-rv^='img-'] .media__clip {
+      transition: opacity 0.8s var(--ease) var(--d, 0s), transform var(--rv-mask) var(--ease-out) var(--d, 0s);
+    }
+    html.js .media[data-rv^='img-']:not(.is-in) .media__clip {
+      clip-path: none;
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+    }
+  }
+
   /* ---- Repliegue entre secciones ----------------------------------------------
      Cuando la sección siguiente sube, el contenido de la anterior se queda atrás
      (va más lento que el scroll) y se apaga un poco: la nueva lo cubre en lugar de
@@ -104,6 +117,10 @@
   html.js [data-exit='recede'] > .container {
     transform: translate3d(0, calc(var(--x, 0) * 18vh), 0);
     opacity: calc(1 - var(--x, 0) * 0.65);
+  }
+  /* capa propia solo mientras se repliega (el motor pone la clase) */
+  html.js [data-exit='recede'].is-exiting > .container {
+    will-change: transform, opacity;
   }
 
   /* ---- Secuencia de carga del hero (100 % CSS: no depende de que cargue el JS) ----
@@ -148,6 +165,12 @@
   html.js .hero__cue-line::after {
     animation: mk-cue 2.2s var(--ease-io) calc(var(--boot, 0s) + 1.6s) 3;
   }
+}
+
+/* Con la rueda suave activa (ver engine.ts) el desplazamiento lo anima el motor: el scroll-behavior
+   nativo haría que cada paso se suavizara dos veces. */
+html.sw-on {
+  scroll-behavior: auto;
 }
 
 /* ---- Reducir movimiento: fundidos breves, sin desplazamientos ni máscaras ----------- */
