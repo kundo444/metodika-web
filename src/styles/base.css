@@ -1,0 +1,242 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--black);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+html.menu-open {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  font-weight: 400;
+  color: var(--black);
+  background: var(--paper);
+  overflow-x: clip; /* clip (no hidden): no rompe position: sticky */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+main:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--terracotta);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 1px;
+}
+
+/* ---- Tipografía ---------------------------------------------------------- */
+.title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: uppercase;
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+  font-kerning: normal;
+  text-wrap: balance;
+}
+.title--xl {
+  /* portadas (hero y fichas): el titular más grande del sitio */
+  font-size: clamp(2.1rem, 7.4vw, 6.25rem);
+}
+.title--l {
+  /* títulos de sección y cierre */
+  font-size: clamp(1.9rem, 4.9vw, 4.5rem);
+  line-height: 1;
+}
+.title--m {
+  font-size: clamp(1.4rem, 2.9vw, 2.75rem);
+  line-height: 1.04;
+}
+.title--s {
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.label {
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.label__n {
+  color: var(--fg);
+  margin-right: 0.6em;
+}
+
+/* Líneas / palabras enmascaradas (titulares que "suben") */
+.sl {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.2em 0.08em;
+  margin-block: -0.2em -0.08em;
+}
+.sl__i {
+  display: block;
+}
+.sw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.04em 0.12em;
+  margin-block: -0.04em -0.12em;
+}
+.sw__i {
+  display: inline-block;
+}
+
+/* ---- Utilidades --------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: fixed;
+  z-index: 200;
+  left: var(--m);
+  top: 12px;
+  padding: 12px 18px;
+  background: var(--white);
+  color: var(--black);
+  font-size: var(--t-small);
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 0.3s var(--ease-out);
+}
+.skip:focus {
+  transform: none;
+}
+
+.link-u {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.55s var(--ease-out), background-position 0.55s var(--ease-out);
+}
+@media (hover: hover) {
+  .link-u:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+
+.btn-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1em;
+  padding-block: 1em;
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 0.68rem + 0.2vw, 0.86rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg);
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.btn-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out);
+}
+.btn-line svg {
+  transition: transform 0.6s var(--ease-out);
+}
+@media (hover: hover) {
+  .btn-line:hover::after {
+    transform: scaleX(1);
+  }
+  .btn-line:hover svg {
+    transform: translateX(6px);
+  }
+}
+
+/* Aviso discreto de contenido de ejemplo */
+.prov {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px dashed currentColor;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  opacity: 0.78;
+}

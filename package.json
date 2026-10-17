@@ -1,0 +1,24 @@
+{
+  "name": "metodika-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio web oficial de Proyecto METODIKA Arquitectos (Mar del Plata, Argentina)",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "build:preview": "node scripts/build.mjs --hash --base=./",
+    "preview": "node scripts/serve.mjs dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^6.0.3"
+  }
+}

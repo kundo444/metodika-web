@@ -1,0 +1,167 @@
+/* ==========================================================================
+   MOVIMIENTO
+   Regla de oro: todo el contenido es visible por defecto. Los estados ocultos
+   existen SOLO si hay JS (html.js); si el JS falla, un temporizador del <head>
+   quita html.js y el sitio queda estático.
+   Solo se animan transform, opacity y clip-path.
+
+   Dos registros:
+   - sin preferencia: máscaras, desplazamientos cortos y repliegue de secciones.
+   - "reducir movimiento": nada se desplaza; el contenido llega con un fundido breve.
+   ========================================================================== */
+
+@keyframes mk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mk-fade-up { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes mk-rise { from { transform: translate3d(0, 112%, 0); } to { transform: none; } }
+@keyframes mk-mask-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes mk-settle { from { transform: scale(1.14); } to { transform: scale(1); } }
+@keyframes mk-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes mk-cue { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* Duraciones del sistema: una entrada de sección ronda 0,9 s; nada supera 1,4 s salvo
+   la imagen del hero, que es el único momento de autor de la carga. */
+:root {
+  --rv-move: 0.95s;
+  --rv-fade: 0.7s;
+  --rv-mask: 1.15s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Revelados al scroll -------------------------------------------------- */
+  html.js [data-rv='up'] {
+    transition: opacity var(--rv-fade) var(--ease) var(--d, 0s), transform var(--rv-move) var(--ease-out) var(--d, 0s);
+  }
+  html.js [data-rv='up']:not(.is-in) {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  html.js [data-rv='fade'] {
+    transition: opacity 0.9s var(--ease) var(--d, 0s);
+  }
+  html.js [data-rv='fade']:not(.is-in) {
+    opacity: 0;
+  }
+  html.js [data-rv='scale'] {
+    transition: opacity var(--rv-fade) var(--ease) var(--d, 0s), transform var(--rv-move) var(--ease-out) var(--d, 0s);
+  }
+  html.js [data-rv='scale']:not(.is-in) {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  html.js [data-rv='line'] {
+    transform-origin: left center;
+    transition: transform 1.1s var(--ease-io) var(--d, 0s);
+  }
+  html.js [data-rv='line']:not(.is-in) {
+    transform: scaleX(0);
+  }
+  html.js [data-rv='lineY'] {
+    transform-origin: center top;
+    transition: transform 1.1s var(--ease-io) var(--d, 0s);
+  }
+  html.js [data-rv='lineY']:not(.is-in) {
+    transform: scaleY(0);
+  }
+
+  /* Titulares: cada línea sube desde una máscara, 80 ms entre líneas */
+  html.js [data-rv='lines'] .sl__i {
+    transition: transform 1s var(--ease-out) calc(var(--d, 0s) + var(--i, 0) * 0.08s);
+  }
+  html.js [data-rv='lines']:not(.is-in) .sl__i {
+    transform: translate3d(0, 112%, 0);
+  }
+
+  /* Párrafos: palabra por palabra; el escalonado total queda por debajo de 0,5 s */
+  html.js [data-rv='words'] .sw__i {
+    transition: transform 0.85s var(--ease-out) calc(var(--d, 0s) + min(var(--i, 0) * 0.018s, 0.45s)),
+      opacity 0.6s var(--ease) calc(var(--d, 0s) + min(var(--i, 0) * 0.018s, 0.45s));
+  }
+  html.js [data-rv='words']:not(.is-in) .sw__i {
+    transform: translate3d(0, 110%, 0);
+    opacity: 0;
+  }
+
+  /* Imágenes: máscara direccional + leve asentamiento de escala */
+  html.js .media[data-rv^='img-'] .media__clip {
+    transition: clip-path var(--rv-mask) var(--ease-io) var(--d, 0s);
+  }
+  html.js .media[data-rv^='img-'] .media__shift img {
+    transition: transform 1.8s var(--ease-out) var(--d, 0s);
+  }
+  html.js .media[data-rv^='img-']:not(.is-in) .media__shift img {
+    transform: scale(1.12);
+  }
+  html.js .media[data-rv='img-up']:not(.is-in) .media__clip { clip-path: inset(100% 0 0 0); }
+  html.js .media[data-rv='img-down']:not(.is-in) .media__clip { clip-path: inset(0 0 100% 0); }
+  html.js .media[data-rv='img-left']:not(.is-in) .media__clip { clip-path: inset(0 100% 0 0); }
+  html.js .media[data-rv='img-right']:not(.is-in) .media__clip { clip-path: inset(0 0 0 100%); }
+  html.js .media[data-rv='img-center']:not(.is-in) .media__clip { clip-path: inset(50% 50% 50% 50%); }
+
+  /* ---- Repliegue entre secciones ----------------------------------------------
+     Cuando la sección siguiente sube, el contenido de la anterior se queda atrás
+     (va más lento que el scroll) y se apaga un poco: la nueva lo cubre en lugar de
+     cortarlo. --x lo escribe el motor solo mientras el borde inferior está en pantalla. */
+  html.js [data-exit='recede'] > .container {
+    transform: translate3d(0, calc(var(--x, 0) * 18vh), 0);
+    opacity: calc(1 - var(--x, 0) * 0.65);
+  }
+
+  /* ---- Secuencia de carga del hero (100 % CSS: no depende de que cargue el JS) ----
+     Logo e imagen arrancan juntos; el titular entra mientras la imagen termina de abrirse.
+     Todo el texto está en pantalla antes de 1,6 s. */
+  html[data-nav] { --boot: 0.45s; }
+
+  html.js .hero__logo,
+  html.js .phero__crumb {
+    animation: mk-fade 0.9s var(--ease) calc(var(--boot, 0s) + 0.05s) both;
+  }
+  html.js .hero__pic .media__clip,
+  html.js .phero__pic .media__clip {
+    animation: mk-mask-up 1.35s var(--ease-io) calc(var(--boot, 0s) + 0.1s) both;
+  }
+  html.js .hero__pic .media__shift img,
+  html.js .phero__pic .media__shift img {
+    animation: mk-settle 2.2s var(--ease-out) calc(var(--boot, 0s) + 0.1s) both;
+  }
+  html.js .hero__eyebrow,
+  html.js .phero__cat {
+    animation: mk-fade-up 0.8s var(--ease-out) calc(var(--boot, 0s) + 0.55s) both;
+  }
+  html.js .hero__title .sl__i,
+  html.js .phero__title .sl__i {
+    animation: mk-rise 1.05s var(--ease-out) calc(var(--boot, 0s) + 0.62s + var(--i, 0) * 0.09s) both;
+  }
+  html.js .hero__aside::before {
+    animation: mk-line 1.1s var(--ease-io) calc(var(--boot, 0s) + 0.85s) both;
+  }
+  html.js .hero__intro {
+    animation: mk-fade-up 0.85s var(--ease-out) calc(var(--boot, 0s) + 1s) both;
+  }
+  html.js .hdr__nav,
+  html.js .hdr__burger {
+    animation: mk-fade 0.8s var(--ease) calc(var(--boot, 0s) + 0.9s) both;
+  }
+  html.js .hero__cue {
+    animation: mk-fade 0.8s var(--ease) calc(var(--boot, 0s) + 1.2s) both;
+  }
+  /* Señal de scroll: tres recorridos y se detiene (no queda en bucle) */
+  html.js .hero__cue-line::after {
+    animation: mk-cue 2.2s var(--ease-io) calc(var(--boot, 0s) + 1.6s) 3;
+  }
+}
+
+/* ---- Reducir movimiento: fundidos breves, sin desplazamientos ni máscaras ----------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-rv] {
+    transition: opacity 0.5s var(--ease) calc(var(--d, 0s) * 0.5);
+  }
+  html.js [data-rv]:not(.is-in) {
+    opacity: 0;
+  }
+  html.js .hero__in,
+  html.js .phero__in,
+  html.js .hero__pic,
+  html.js .phero__pic {
+    animation: mk-fade 0.6s var(--ease) 0.05s both;
+  }
+}
