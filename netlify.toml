@@ -1,0 +1,26 @@
+# Netlify: build desde el repositorio de GitHub.
+# $URL lo define Netlify: es la dirección principal del sitio (el dominio propio cuando
+# se configure, o el *.netlify.app mientras tanto). Se usa en canonical, Open Graph y sitemap.
+
+[build]
+  command = "npm run build -- --site=$URL"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Archivos con hash en el nombre o que no cambian: caché larga.
+[[headers]]
+  for = "/app-*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

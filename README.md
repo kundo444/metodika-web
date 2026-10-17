@@ -24,6 +24,9 @@ Dominio final: `npm run build -- --site=https://tu-dominio.com` (o variable `SIT
 Open Graph y `sitemap.xml`. También figura como valor por defecto en `src/data/site.ts`.
 
 ### Publicar
+**Netlify** (configurado en `netlify.toml`): conectar el repositorio de GitHub; Netlify corre `npm run build` con la
+dirección del sitio (`$URL`) y publica `dist/`. Cada `git push` a `main` actualiza la web.
+
 `dist/` es 100 % estático: sirve en Netlify, Cloudflare Pages, Vercel, GitHub Pages o cualquier hosting con Apache/Nginx.
 El hosting debe entregar `404.html` para rutas inexistentes (Netlify, Cloudflare Pages y GitHub Pages lo hacen solos).
 Las URLs son limpias: `/proyectos`, `/proyectos/nombre-del-proyecto`.
