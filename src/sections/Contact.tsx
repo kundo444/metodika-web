@@ -30,6 +30,19 @@ export function Contact() {
           <span className="contact__rule" data-rv="line" aria-hidden="true" />
         </Reveal>
 
+        <Reveal kind="up" delay={0.2} className="contact__mailwrap contact__mailwrap--wa">
+          <a className="contact__mail" href={SITE.whatsapp.url} target="_blank" rel="noopener noreferrer" data-cursor="WhatsApp">
+            <span className="contact__mail-t">
+              <span className="contact__mail-k">WhatsApp</span> <span className="nowrap">{SITE.whatsapp.display}</span>
+              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
+              <path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+          </a>
+          <span className="contact__rule" data-rv="line" aria-hidden="true" />
+        </Reveal>
+
         <div className="contact__cols">
           <Reveal kind="up" delay={0.05} className="contact__col">
             <h3 className="label">{c.addressLabel}</h3>

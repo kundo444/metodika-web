@@ -161,6 +161,8 @@ main:focus {
   white-space: nowrap;
   border: 0;
 }
+/* numeros de telefono: no se cortan en el guion */
+.nowrap { white-space: nowrap; }
 .skip {
   position: fixed;
   z-index: 200;

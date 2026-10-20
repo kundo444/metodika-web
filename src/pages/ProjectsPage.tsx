@@ -99,9 +99,11 @@ export function ProjectsPage() {
                       <span aria-hidden="true">·</span>
                       <span>{p.location ?? 'Ubicación a definir'}</span>
                     </Reveal>
-                    <Reveal as="p" kind="up" delay={0.32} className="prow__s">
-                      {p.summary}
-                    </Reveal>
+                    {p.summary ? (
+                      <Reveal as="p" kind="up" delay={0.32} className="prow__s">
+                        {p.summary}
+                      </Reveal>
+                    ) : null}
                     <span className="prow__go" aria-hidden="true">
                       <span>Ver proyecto</span>
                       <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">

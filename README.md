@@ -4,8 +4,9 @@ Sitio oficial de **Proyecto METODIKA Arquitectos** (Mar del Plata, Argentina).
 React 19 + TypeScript, HTML prerenderizado por ruta, motor de movimiento propio (sin dependencias) y sistema visual
 construido sobre la *Guía de Identidad Visual METODIKA* (Sept 2025).
 
-> **Estado:** el sitio está completo y funcionando, con **dos proyectos reales** cargados (Local comercial Authogar y
-> Oficinas en antiguo depósito, Mar del Plata, 2025/26, terminados), con sus fotos de obra y las secciones *antes / después*.
+> **Estado:** el sitio está completo y funcionando, con **siete proyectos reales** cargados: Local comercial Authogar y
+> Proyecto Oficinas (Mar del Plata, 2025/26, terminados, con fotos de obra y *antes / después*), Konke (fotos) y Bob Milanga,
+> JBG, G55 y Vestuarios Kimberley (renders; los dos últimos con planos en “Documentación”).
 > Siguen siendo de ejemplo la imagen principal del hero y la del estudio (salen del Brand Book). Ver `CONTENT.md` para
 > la procedencia de cada dato y lo que falta validar.
 
@@ -48,7 +49,9 @@ Las URLs son limpias: `/proyectos`, `/proyectos/nombre-del-proyecto`.
    a esa proporción, sin deformarse.
 4. `compare` (opcional) agrega la sección **Antes / Después**: una lista de pares `{ before, after, ratio?, label? }` que se
    muestran lado a lado, recortados a la misma proporción. Se oculta sola si no hay pares.
-5. `drawings` (opcional) agrega la sección “Documentación” con planos.
+5. `drawings` (opcional) agrega la sección “Documentación” con planos (`wide: true` para láminas apaisadas a todo el ancho).
+   `summary` y `description` también son opcionales: si el estudio no mandó texto, la ficha omite la descripción.
+   `facts` suma datos a la ficha (p. ej. `['Superficie', '223,25 m²']`).
 6. `layout: 'bleed' | 'frame'` define la composición en el home (pantalla completa o enmarcada). Con fotos verticales o de
    baja resolución conviene `frame`; `bleed` pide fotos horizontales y nítidas.
 7. `titleLines` (opcional) fija el corte de líneas de títulos largos en el home y en la ficha (p. ej. `['Local', 'comercial', 'Authogar']`);
@@ -67,6 +70,9 @@ generan solos. Los proyectos con `placeholder: true` llevan `noindex`, no entran
    `python tools/add_photo.py <id>-p --copy-from <id-anterior>` se conserva en celular (hasta 860 px, prop
    `portraitUntil`) la foto que ya estaba, y la nueva se usa solo en escritorio. Así se cargó la portada horizontal de
    Authogar (`authogar-cover`, original en `tools/sources/`).
+5. Los cinco proyectos de octubre de 2026 se procesan con `python tools/build_projects_2026.py` (originales en
+   `tools/sources/proyectos-2026/`, que **no** se publican; lee también los PDF con PyMuPDF). Las fotos originales nunca
+   van en `public/`: todo lo que está ahí se copia a `dist/`.
 Nunca se deforman: todas se recortan con `object-fit: cover` y reservan su relación de aspecto (sin saltos de layout).
 
 > **Importante — resolución de las fotos cargadas:** las fotos recibidas llegaron comprimidas por WhatsApp (máximo

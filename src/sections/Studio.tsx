@@ -1,5 +1,4 @@
 import { Picture } from '../components/Picture';
-import { ProvisionalTag } from '../components/ProvisionalTag';
 import { Reveal, Title } from '../components/Reveal';
 import { HOME } from '../data/content';
 
@@ -26,10 +25,6 @@ export function Studio() {
               position="46% 50%"
               sizes="(min-width: 1024px) 46vw, 100vw"
             />
-            <figcaption className="studio__cap">
-              <ProvisionalTag>Imagen de ejemplo</ProvisionalTag>
-              <span>{c.imageNote}</span>
-            </figcaption>
           </figure>
 
           <div className="studio__text">

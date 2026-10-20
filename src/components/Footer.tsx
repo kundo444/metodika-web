@@ -58,6 +58,12 @@ export function Footer() {
               <a className="link-u" href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </li>
             <li>
+              <a className="link-u" href={SITE.whatsapp.url} target="_blank" rel="noopener noreferrer">
+                WhatsApp <span className="nowrap">{SITE.whatsapp.display}</span>
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
+            </li>
+            <li>
               <a className="link-u" href={SITE.address.mapsUrl} target="_blank" rel="noopener noreferrer">
                 {SITE.address.street}, {SITE.address.city}
                 <span className="sr-only"> (se abre en Google Maps)</span>

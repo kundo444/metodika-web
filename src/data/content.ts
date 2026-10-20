@@ -40,12 +40,10 @@ export const HOME = {
       { n: '03', t: 'Método', d: 'Un recorrido ordenado, desde la primera idea hasta la obra terminada.' },
     ],
     imageAlt: 'Manos sobre un plano de arquitectura en una mesa de trabajo, con cuaderno, teléfono y casco',
-    imageNote: 'Imagen de ejemplo del brand book. Reemplazar por fotografía del estudio.',
   },
   services: {
     label: 'Servicios',
     title: 'Servicios',
-    note: 'Categorías provisorias, a validar por el estudio.',
     items: [
       { n: '01', t: 'Arquitectura', d: 'Proyecto de obra nueva y ampliaciones, del anteproyecto a la documentación ejecutiva.' },
       { n: '02', t: 'Diseño de interiores', d: 'Espacios pensados desde el uso, la luz y la elección de los materiales.' },

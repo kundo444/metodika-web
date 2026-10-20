@@ -1,4 +1,3 @@
-import { ProvisionalTag } from '../components/ProvisionalTag';
 import { Reveal, Title } from '../components/Reveal';
 import { HOME } from '../data/content';
 
@@ -12,10 +11,6 @@ export function Services() {
             <span className="label__n">04</span> {c.label}
           </Reveal>
           <Title as="h2" lines={[c.title]} size="l" className="services__title" />
-          <Reveal kind="up" delay={0.15} className="services__note">
-            <ProvisionalTag>Categorías provisorias</ProvisionalTag>
-            <span>{c.note}</span>
-          </Reveal>
         </header>
 
         <ul className="svc-list">

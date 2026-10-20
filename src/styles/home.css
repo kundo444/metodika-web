@@ -524,15 +524,6 @@
 .studio__fig {
   grid-column: 1 / 7;
 }
-.studio__cap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  font-size: var(--t-small);
-  color: var(--muted);
-}
 .studio__text {
   grid-column: 8 / 13;
   display: flex;
@@ -613,15 +604,6 @@
 }
 .services__head > .label,
 .services__title { grid-column: 1 / 13; }
-.services__note {
-  grid-column: 8 / 13;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: var(--t-small);
-}
 .svc {
   position: relative;
 }
@@ -680,7 +662,6 @@
   .svc__t { grid-column: 3 / 13; }
   .svc__d { grid-column: 3 / 13; }
   .svc__k { display: none; }
-  .services__note { grid-column: 1 / 13; }
 }
 
 /* ---- 05 · Contacto (cierre de marca) ------------------------------------------------- */
@@ -752,6 +733,9 @@
   transition: background-size 0.8s var(--ease-out);
   padding-bottom: 4px;
 }
+/* segunda via de contacto: pegada al mail, sin el aire extra que separa el bloque del texto */
+.contact__mailwrap--wa { margin-top: calc(clamp(22px, 3vw, 44px) * -0.5); }
+.contact__mail-k { font-weight: 400; opacity: 0.86; }
 .contact__rule {
   position: absolute;
   left: 0;
@@ -795,8 +779,7 @@
     grid-column: 1 / 8;
     grid-row: 2;
   }
-  .featured__lead,
-  .services__note {
+  .featured__lead {
     grid-column: 8 / 13;
     grid-row: 2;
     padding-bottom: 0.4em;

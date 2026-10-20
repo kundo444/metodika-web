@@ -367,6 +367,7 @@
   margin-top: clamp(32px, 5vw, 72px);
 }
 .pdraw figcaption { margin-top: 10px; font-size: var(--t-small); color: var(--muted); }
+.pdraw__wide { grid-column: 1 / -1; }
 @media (max-width: 860px) {
   .pdraw__grid { grid-template-columns: 1fr; }
 }

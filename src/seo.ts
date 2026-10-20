@@ -37,7 +37,7 @@ export function metaFor(m: Match): PageMeta {
     const p = findProject(m.params.slug)!;
     return {
       title: `${p.title} | Proyectos | ${BRAND}`,
-      description: `${p.summary.replace(/\.$/, '')}.${p.location ? ` ${p.location}${p.year ? `, ${p.year}` : ''}.` : ''}`,
+      description: `${(p.summary ?? `${p.title}, ${p.category.toLowerCase()} por ${SITE.name}`).replace(/\.$/, '')}.${p.location ? ` ${p.location}${p.year ? `, ${p.year}` : ''}.` : ''}`,
       path: `/proyectos/${p.slug}`,
       image: p.placeholder ? '/og-image.jpg' : `/og-${p.slug}.jpg`,
       // Los proyectos de ejemplo no deben indexarse.
@@ -65,6 +65,7 @@ export function organizationJsonLd(): object {
     name: SITE.name,
     url: absoluteUrl('/'),
     email: SITE.email,
+    telephone: SITE.whatsapp.phone,
     logo: absoluteUrl('/icon-512.png'),
     image: absoluteUrl('/og-image.jpg'),
     description: HOME_DESC,

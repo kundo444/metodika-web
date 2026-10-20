@@ -75,6 +75,9 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
           <a href={`mailto:${SITE.email}`} className="link-u">
             {SITE.email}
           </a>
+          <a href={SITE.whatsapp.url} target="_blank" rel="noopener noreferrer" className="link-u">
+            WhatsApp <span className="nowrap">{SITE.whatsapp.display}</span>
+          </a>
           <a href={SITE.social.instagram.url} target="_blank" rel="noopener noreferrer" className="link-u">
             Instagram {SITE.social.instagram.handle}
           </a>

@@ -9,6 +9,7 @@ export const SITE = {
   url: typeof __SITE_URL__ !== 'undefined' ? __SITE_URL__ : 'https://proyectometodika.com',
   locale: 'es_AR',
   email: 'info@proyectometodika.com',
+  whatsapp: { display: '+54 9 2236 84-4502', phone: '+5492236844502', url: 'https://wa.me/5492236844502' },
   address: {
     street: 'Güemes 2476',
     city: 'Mar del Plata',

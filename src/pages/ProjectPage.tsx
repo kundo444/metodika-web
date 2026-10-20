@@ -106,7 +106,9 @@ export function ProjectPage({ slug }: { slug: string }) {
     ['Ubicación', p.location],
     ['Año', p.year],
     ['Estado', p.status],
+    ...(p.facts ?? []),
   ];
+  const hasText = Boolean(p.summary || p.description?.length);
   return (
     <>
       <Hero p={p} />
@@ -123,20 +125,24 @@ export function ProjectPage({ slug }: { slug: string }) {
             ))}
           </dl>
 
-          <div className="pmeta__text">
-            <Title as="h2" lines={['Descripción']} size="s" className="pmeta__label" />
-            <div className="pmeta__body">
-              <Reveal as="p" kind="up" className="pmeta__lead">
-                {p.summary}
-              </Reveal>
-              {p.description.map((t, i) => (
-                <Reveal key={i} as="p" kind="up" delay={0.08 * (i + 1)}>
-                  {t}
-                </Reveal>
-              ))}
-              {p.placeholder ? <ProvisionalTag>Contenido de ejemplo: datos e imágenes provisorios</ProvisionalTag> : null}
+          {hasText || p.placeholder ? (
+            <div className="pmeta__text">
+              <Title as="h2" lines={['Descripción']} size="s" className="pmeta__label" />
+              <div className="pmeta__body">
+                {p.summary ? (
+                  <Reveal as="p" kind="up" className="pmeta__lead">
+                    {p.summary}
+                  </Reveal>
+                ) : null}
+                {p.description?.map((t, i) => (
+                  <Reveal key={i} as="p" kind="up" delay={0.08 * (i + 1)}>
+                    {t}
+                  </Reveal>
+                ))}
+                {p.placeholder ? <ProvisionalTag>Contenido de ejemplo: datos e imágenes provisorios</ProvisionalTag> : null}
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
       </section>
 
@@ -195,8 +201,8 @@ export function ProjectPage({ slug }: { slug: string }) {
             <Title as="h2" lines={['Documentación']} size="m" />
             <div className="pdraw__grid">
               {p.drawings.map((d) => (
-                <figure key={d.image}>
-                  <Picture id={d.image} alt={d.alt} reveal="up" sizes="(min-width: 1024px) 44vw, 100vw" />
+                <figure key={d.image} className={d.wide ? 'pdraw__wide' : undefined}>
+                  <Picture id={d.image} alt={d.alt} reveal="up" sizes={d.wide ? '(min-width: 1024px) 90vw, 100vw' : '(min-width: 1024px) 44vw, 100vw'} />
                   <figcaption>{d.caption}</figcaption>
                 </figure>
               ))}
