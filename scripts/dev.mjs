@@ -44,6 +44,7 @@ const ctx = await context({
   logLevel: 'info',
   plugins: [notify],
 });
+buildHtml();
 await ctx.watch();
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.map': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.woff': 'font/woff', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
