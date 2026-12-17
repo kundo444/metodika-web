@@ -80,15 +80,16 @@
     opacity: 0;
   }
 
-  /* Imágenes: máscara direccional + leve asentamiento de escala */
+  /* Imágenes: máscara direccional + leve asentamiento de escala (la foto termina siempre
+     completa, a escala 1: el movimiento acompaña, no compite con la arquitectura) */
   html.js .media[data-rv^='img-'] .media__clip {
-    transition: clip-path 1.6s var(--ease-io) var(--d, 0s);
+    transition: clip-path 1.2s var(--ease-io) var(--d, 0s);
   }
   html.js .media[data-rv^='img-'] .media__shift img {
-    transition: transform 2.4s var(--ease-out) var(--d, 0s);
+    transition: transform 1.8s var(--ease-out) var(--d, 0s);
   }
   html.js .media[data-rv^='img-']:not(.is-in) .media__shift img {
-    transform: scale(1.22);
+    transform: scale(1.08);
   }
   html.js .media[data-rv='img-up']:not(.is-in) .media__clip { clip-path: inset(100% 0 0 0); }
   html.js .media[data-rv='img-down']:not(.is-in) .media__clip { clip-path: inset(0 0 100% 0); }

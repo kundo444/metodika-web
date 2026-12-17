@@ -43,21 +43,25 @@ Las URLs son limpias: `/proyectos`, `/proyectos/nombre-del-proyecto`.
 
 ### Agregar un proyecto
 1. Copiá un objeto de `PROJECTS` en `src/data/projects.ts` y cambiá `slug`, `number`, `title`, textos y `placeholder: false`.
-2. Cargá `location`, `year`, `status` (o dejalos en `null` y la ficha muestra “A definir”).
-3. `gallery` combina bloques: `full` (ancho completo), `pair` (dos imágenes de distinto tamaño) y `offset` (imagen + nota).
-   Cada bloque acepta `ratio` (p. ej. `'4 / 5'`) y `position` (p. ej. `'50% 70%'`): la foto se recorta con `object-fit: cover`
-   a esa proporción, sin deformarse.
-4. `compare` (opcional) agrega la sección **Antes / Después**: una lista de pares `{ before, after, ratio?, label? }` que se
-   muestran lado a lado, recortados a la misma proporción. Se oculta sola si no hay pares.
+2. Cargá `location`, `year`, `status` (o dejalos en `null`: la ficha omite ese dato).
+3. `gallery` combina bloques, que siempre muestran la foto completa en su proporción (sin recortes):
+   - `wide`: una foto grande; con `bleed: true` va a todo el ancho de la pantalla (solo para fotos de 2500 px o más).
+   - `row`: dos o más fotos a la misma altura, cada una con el ancho que pide su proporción. `span: 'full' | 'wide' | 'narrow'`
+     fija el ancho de la fila y `align: 'left' | 'right'` hacia qué lado se corre.
+   - `solo`: una foto corrida a un lado (`side`), con una nota opcional al costado.
+   Todas las fotos de la ficha (portada, galería y planos) se abren en el visor a pantalla completa, en ese orden.
+4. `compare` (opcional) agrega la sección **Antes / Después**: una lista de pares `{ before, after, label?, slider? }`. Se
+   muestran lado a lado; con `slider: true` se superponen con una línea para deslizar (usalo solo si las dos tomas están
+   alineadas). Se oculta sola si no hay pares.
 5. `drawings` (opcional) agrega la sección “Documentación” con planos (`wide: true` para láminas apaisadas a todo el ancho).
    `summary` y `description` también son opcionales: si el estudio no mandó texto, la ficha omite la descripción.
    `facts` suma datos a la ficha (p. ej. `['Superficie', '223,25 m²']`).
-6. `layout: 'bleed' | 'frame'` define la composición en el home (pantalla completa o enmarcada). Con fotos verticales o de
-   baja resolución conviene `frame`; `bleed` pide fotos horizontales y nítidas.
-7. `titleLines` (opcional) fija el corte de líneas de títulos largos en el home y en la ficha (p. ej. `['Local', 'comercial', 'Authogar']`);
+6. El orden de `PROJECTS` define la numeración y el índice editorial: el home muestra los primeros cuatro y `/proyectos`
+   todos. La composición (qué foto va grande y de qué lado) sale sola de la proporción de cada portada.
+7. `titleLines` (opcional) fija el corte de líneas del título en la ficha (p. ej. `['Local', 'comercial', 'Authogar']`);
    el tamaño de letra se ajusta solo según la cantidad de líneas.
 La URL, la ficha, el sitemap, el SEO (incluida la imagen para redes `/og-<slug>.jpg`) y la navegación “siguiente proyecto” se
-generan solos. Los proyectos con `placeholder: true` llevan `noindex`, no entran al sitemap y muestran el aviso de ejemplo.
+generan solos (en la ficha, “anterior” y “siguiente”). Los proyectos con `placeholder: true` llevan `noindex`, no entran al sitemap y muestran el aviso de ejemplo.
 
 ### Reemplazar o sumar fotografías
 1. Dejá las fotos originales (JPG/PNG, el **máximo tamaño disponible**) y adaptá `tools/build_projects.py` (diccionario `SRC`:
@@ -73,7 +77,8 @@ generan solos. Los proyectos con `placeholder: true` llevan `noindex`, no entran
 5. Los cinco proyectos de octubre de 2026 se procesan con `python tools/build_projects_2026.py` (originales en
    `tools/sources/proyectos-2026/`, que **no** se publican; lee también los PDF con PyMuPDF). Las fotos originales nunca
    van en `public/`: todo lo que está ahí se copia a `dist/`.
-Nunca se deforman: todas se recortan con `object-fit: cover` y reservan su relación de aspecto (sin saltos de layout).
+Nunca se deforman y reservan su relación de aspecto (sin saltos de layout). En las galerías y el visor se ven completas; el
+recorte vertical `<id>-p` solo se usa en las fotos de fondo del home (hero y secciones), nunca en los proyectos.
 
 > **Importante — resolución de las fotos cargadas:** las fotos recibidas llegaron comprimidas por WhatsApp (máximo
 > 1280 px de lado largo, casi todas verticales). Se usan sin ampliarlas, por eso las portadas a pantalla completa se ven

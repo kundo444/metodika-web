@@ -1,193 +1,170 @@
-import { COVER_SIZES, Picture, type ImageReveal } from '../components/Picture';
+import { useCallback, useMemo, useState, type CSSProperties } from 'react';
+import { Compare } from '../components/Compare';
+import { Gallery, GalleryShot } from '../components/Gallery';
+import { Lightbox } from '../components/Lightbox';
+import { Picture } from '../components/Picture';
 import { ProvisionalTag } from '../components/ProvisionalTag';
 import { Reveal, SplitLines, Title } from '../components/Reveal';
 import { balanceLines } from '../components/titleLines';
 import { cx } from '../components/cx';
-import { findProject, nextProject, type GalleryBlock, type Project } from '../data/projects';
+import { heroSizes, imageMeta } from '../data/images';
+import { findProject, nextProject, prevProject, projectShots, type Project } from '../data/projects';
 import { Link } from '../router/Router';
 import { projectPath } from '../router/routes';
 
-const CYCLE: ImageReveal[] = ['up', 'left', 'right', 'center', 'down'];
+const pad = (n: number) => String(n).padStart(2, '0');
 
-function Block({ b, i }: { b: GalleryBlock; i: number }) {
-  const rv = (k: number) => CYCLE[(i + k) % CYCLE.length];
-  if (b.type === 'full') {
-    return (
-      <figure className="g g--full">
-        <Picture id={b.image} alt={b.alt} reveal={rv(0)} ratio={b.ratio} parallax={0.05} sizes="100vw" position={b.position} />
-        {b.caption ? (
-          <figcaption className="container g__cap">
-            <Reveal kind="fade">{b.caption}</Reveal>
-          </figcaption>
-        ) : null}
-      </figure>
-    );
-  }
-  if (b.type === 'pair') {
-    return (
-      <div className={cx('container g g--pair', b.flip && 'is-flip')}>
-        <figure className="g__a">
-          <Picture id={b.a.image} alt={b.a.alt} reveal={rv(1)} ratio={b.a.ratio} parallax={0.04} sizes="(min-width: 1024px) 56vw, 100vw" />
-        </figure>
-        <figure className="g__b">
-          <Picture id={b.b.image} alt={b.b.alt} reveal={rv(2)} ratio={b.b.ratio} sizes="(min-width: 1024px) 36vw, 100vw" />
-          {b.caption ? (
-            <figcaption className="g__cap">
-              <Reveal kind="up" delay={0.2}>{b.caption}</Reveal>
-            </figcaption>
-          ) : null}
-        </figure>
-      </div>
-    );
-  }
+/** Enlace al proyecto vecino: portada chica completa, numero y nombre. */
+function Neighbour({ p, dir }: { p: Project; dir: 'prev' | 'next' }) {
+  const m = imageMeta(p.cover.image);
   return (
-    <div className={cx('container g g--offset', b.side === 'left' ? 'is-left' : 'is-right')}>
-      <figure className="g__img">
-        <Picture id={b.image} alt={b.alt} reveal={rv(3)} ratio={b.ratio} parallax={0.05} sizes="(min-width: 1024px) 64vw, 100vw" />
-      </figure>
-      {b.note ? (
-        <Reveal as="p" kind="up" delay={0.15} className="g__note">
-          {b.note}
-        </Reveal>
-      ) : null}
-    </div>
-  );
-}
-
-function Hero({ p }: { p: Project }) {
-  const lines = p.titleLines ?? balanceLines(p.title);
-  return (
-    <section className="phero" data-theme-zone="image" data-section="proyectos" data-exit aria-labelledby="p-title">
-      <div className="phero__media">
-        <Picture
-          id={p.cover.image}
-          portraitUntil={860}
-          alt={p.cover.alt}
-          priority
-          reveal="none"
-          parallax={0.06}
-          sizes={COVER_SIZES}
-          position={p.cover.position}
-          className="phero__pic"
-        />
-        <div className="phero__tint" aria-hidden="true" />
-      </div>
-      <div className="container phero__in">
-        <p className="phero__crumb label">
-          <Link to="/proyectos" label="Proyectos" className="link-u">
-            Proyectos
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span>{p.number}</span>
-        </p>
-        <h1 id="p-title" className="title title--xl phero__title">
-          <SplitLines lines={lines} />
-        </h1>
-        <p className="phero__cat label">
-          <span>{p.category}</span>
-          {p.location ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{p.location}</span>
-            </>
-          ) : null}
-        </p>
-      </div>
-    </section>
+    <Link
+      to={projectPath(p.slug)}
+      label={p.title}
+      className={cx('pnav__item', `is-${dir}`)}
+      data-cursor={dir === 'prev' ? 'Anterior' : 'Siguiente'}
+    >
+      <span className="label pnav__dir">{dir === 'prev' ? 'Proyecto anterior' : 'Proyecto siguiente'}</span>
+      {/* mismo alto para las dos miniaturas, ancho segun su proporcion: completas y alineadas */}
+      <Picture
+        id={p.cover.image}
+        alt=""
+        art={false}
+        reveal="up"
+        sizes="(min-width: 861px) 240px, 40vw"
+        className="pnav__pic"
+        style={{ width: `calc(${(m.w / m.h).toFixed(3)} * var(--th))` }}
+      />
+      <span className="pnav__n" aria-hidden="true">
+        {p.number}
+      </span>
+      <span className="pnav__t">{p.title}</span>
+    </Link>
   );
 }
 
 export function ProjectPage({ slug }: { slug: string }) {
   const p = findProject(slug);
+  const shots = useMemo(() => (p ? projectShots(p) : []), [p]);
+  const [open, setOpen] = useState<number | null>(null);
+  const num = useCallback((image: string) => shots.findIndex((s) => s.image === image) + 1, [shots]);
+  const openAt = useCallback((image: string) => setOpen(Math.max(0, num(image) - 1)), [num]);
   if (!p) return null;
-  const next = nextProject(slug);
-  const facts: [string, string | null][] = [
-    ['Categoría', p.category],
-    ['Ubicación', p.location],
-    ['Año', p.year],
-    ['Estado', p.status],
-    ...(p.facts ?? []),
-  ];
+
+  const lines = p.titleLines ?? balanceLines(p.title);
+  const cover = imageMeta(p.cover.image);
+  const land = cover.w >= cover.h;
+  // solo los datos confirmados: lo que falta no se muestra
+  const facts = (
+    [
+      ['Categoría', p.category],
+      ['Ubicación', p.location],
+      ['Año', p.year],
+      ['Estado', p.status],
+    ] as [string, string | null][]
+  ).filter((f): f is [string, string] => Boolean(f[1]));
   const hasText = Boolean(p.summary || p.description?.length);
+  const extra = p.facts ?? [];
+  const galleryCount = shots.length - 1 - (p.drawings?.length ?? 0);
+
   return (
     <>
-      <Hero p={p} />
-
-      <section className="pmeta th-paper" data-theme-zone="light" data-section="proyectos" data-exit="recede" aria-label="Datos del proyecto">
-        <div className="container">
-          <dl className="pmeta__facts">
+      <section
+        className={cx('phx th-white', land ? 'is-land' : 'is-port')}
+        data-theme-zone="light"
+        data-section="proyectos"
+        aria-labelledby="p-title"
+      >
+        <div className="container phx__grid">
+          <div className="phx__head">
+            <p className="phx__crumb label">
+              <Link to="/proyectos" label="Proyectos" className="link-u">
+                Proyectos
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span>{p.number}</span>
+            </p>
+            <h1 id="p-title" className="title title--xl phx__title" data-rv="lines" style={{ '--n': lines.length } as CSSProperties}>
+              <SplitLines lines={lines} />
+            </h1>
+          </div>
+          <dl className="phx__facts">
             {facts.map(([k, v], i) => (
-              <Reveal key={k} className="fact" kind="up" i={i}>
-                <span className="fact__rule" data-rv="line" aria-hidden="true" style={{ '--d': `${i * 0.08}s` }} />
+              <Reveal key={k} className="phx__fact" kind="up" i={i} delay={0.1}>
                 <dt className="label">{k}</dt>
-                <dd className={v ? undefined : 'is-tbd'}>{v ?? 'A definir'}</dd>
+                <dd>{v}</dd>
               </Reveal>
             ))}
           </dl>
-
-          {hasText || p.placeholder ? (
-            <div className="pmeta__text">
-              <Title as="h2" lines={['Descripción']} size="s" className="pmeta__label" />
-              <div className="pmeta__body">
-                {p.summary ? (
-                  <Reveal as="p" kind="up" className="pmeta__lead">
-                    {p.summary}
-                  </Reveal>
-                ) : null}
-                {p.description?.map((t, i) => (
-                  <Reveal key={i} as="p" kind="up" delay={0.08 * (i + 1)}>
-                    {t}
-                  </Reveal>
-                ))}
-                {p.placeholder ? <ProvisionalTag>Contenido de ejemplo: datos e imágenes provisorios</ProvisionalTag> : null}
-              </div>
-            </div>
-          ) : null}
+          <div className="phx__media" style={{ '--sum': cover.w / cover.h } as CSSProperties}>
+            <GalleryShot s={p.cover} n={1} onOpen={openAt} priority sizes={heroSizes(p.cover.image)} />
+          </div>
         </div>
       </section>
 
-      <section className="pgal th-paper" data-theme-zone="light" data-section="proyectos" aria-label="Galería">
-        {p.gallery.map((b, i) => (
-          <Block key={i} b={b} i={i} />
-        ))}
+      {hasText || extra.length || p.placeholder ? (
+        <section className="pinfo th-white" data-theme-zone="light" data-section="proyectos" aria-labelledby="p-info">
+          <div className="container pinfo__grid">
+            <h2 id="p-info" className="label pinfo__label">
+              Sobre el proyecto
+            </h2>
+            {p.summary ? (
+              <Reveal as="p" kind="up" className="pinfo__lead">
+                {p.summary}
+              </Reveal>
+            ) : null}
+            <div className="pinfo__body">
+              {p.description?.map((t, i) => (
+                <Reveal key={i} as="p" kind="up" delay={0.06 * (i + 1)}>
+                  {t}
+                </Reveal>
+              ))}
+              {extra.length ? (
+                <dl className="pinfo__facts">
+                  {extra.map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="label">{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {p.placeholder ? <ProvisionalTag>Contenido de ejemplo: datos e imágenes provisorios</ProvisionalTag> : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="pgx th-white" data-theme-zone="light" data-section="proyectos" aria-labelledby="p-gal">
+        <div className="container pgx__head">
+          <h2 id="p-gal" className="label">
+            Galería
+          </h2>
+          <p className="label pgx__count">{`${pad(galleryCount)} imágenes`}</p>
+        </div>
+        <Gallery blocks={p.gallery} onOpen={openAt} num={num} />
       </section>
 
       {p.compare && p.compare.length ? (
-        <section className="pcmp th-gray" data-theme-zone="light" data-section="proyectos" aria-label="Antes y después">
+        <section className="pcx th-paper" data-theme-zone="light" data-section="proyectos" aria-label="Antes y después">
           <div className="container">
-            <Title as="h2" lines={['Antes y después']} size="m" className="pcmp__title" />
-            <div className="pcmp__list">
-              {p.compare.map((c, i) => (
-                <div key={c.before.image + c.after.image} className="pcmp__row">
-                  {c.label ? (
-                    <Reveal as="p" kind="fade" className="label pcmp__label">
-                      {c.label}
-                    </Reveal>
-                  ) : null}
-                  <div className="pcmp__pair">
-                    <figure className="pcmp__fig">
-                      <Picture
-                        id={c.before.image}
-                        alt={c.before.alt}
-                        reveal={i % 2 ? 'right' : 'left'}
-                        ratio={c.ratio}
-                        position={c.before.position}
-                        sizes="(min-width: 1024px) 36vw, 100vw"
-                      />
-                      <figcaption className="pcmp__cap pcmp__cap--before">Antes</figcaption>
-                    </figure>
-                    <figure className="pcmp__fig">
-                      <Picture
-                        id={c.after.image}
-                        alt={c.after.alt}
-                        reveal="up"
-                        ratio={c.ratio}
-                        position={c.after.position}
-                        sizes="(min-width: 1024px) 36vw, 100vw"
-                      />
-                      <figcaption className="pcmp__cap pcmp__cap--after">Después</figcaption>
-                    </figure>
+            <Title as="h2" lines={['Antes y después']} size="m" className="pcx__title" />
+            <div className="pcx__list">
+              {p.compare.map((c) => (
+                <div key={c.before.image + c.after.image} className={cx('pcx__row', c.slider && 'is-slider')}>
+                  <div className="pcx__side">
+                    {c.label ? (
+                      <Reveal as="h3" kind="fade" className="pcx__label">
+                        {c.label}
+                      </Reveal>
+                    ) : null}
+                    {c.slider ? (
+                      <Reveal as="p" kind="fade" delay={0.1} className="pcx__hint">
+                        Deslizá la línea para comparar.
+                      </Reveal>
+                    ) : null}
                   </div>
+                  <Compare pair={c} sizes={c.slider ? '(min-width: 861px) 60vw, 100vw' : '(min-width: 861px) 34vw, 50vw'} />
                 </div>
               ))}
             </div>
@@ -196,55 +173,41 @@ export function ProjectPage({ slug }: { slug: string }) {
       ) : null}
 
       {p.drawings && p.drawings.length ? (
-        <section className="pdraw th-gray" data-theme-zone="light" data-section="proyectos" aria-label="Documentación y planos">
+        <section className="pdoc th-paper" data-theme-zone="light" data-section="proyectos" aria-label="Documentación y planos">
           <div className="container">
-            <Title as="h2" lines={['Documentación']} size="m" />
-            <div className="pdraw__grid">
+            <Title as="h2" lines={['Documentación']} size="m" className="pdoc__title" />
+            <div className="pdoc__grid">
               {p.drawings.map((d) => (
-                <figure key={d.image} className={d.wide ? 'pdraw__wide' : undefined}>
-                  <Picture id={d.image} alt={d.alt} reveal="up" sizes={d.wide ? '(min-width: 1024px) 90vw, 100vw' : '(min-width: 1024px) 44vw, 100vw'} />
-                  <figcaption>{d.caption}</figcaption>
-                </figure>
+                <div key={d.image} className={cx('pdoc__item', d.wide && 'is-wide')}>
+                  <div className="gx__strip" style={{ '--sum': imageMeta(d.image).w / imageMeta(d.image).h } as CSSProperties}>
+                    <GalleryShot
+                      s={d}
+                      n={num(d.image)}
+                      onOpen={openAt}
+                      sizes={d.wide ? '(min-width: 861px) 90vw, 100vw' : '(min-width: 861px) 44vw, 100vw'}
+                    />
+                  </div>
+                  <p className="pdoc__cap">{d.caption}</p>
+                </div>
               ))}
             </div>
           </div>
         </section>
       ) : null}
 
-      <section className="pnext th-black" data-theme-zone="dark" data-section="proyectos" aria-label="Siguiente proyecto">
-        <Link to={projectPath(next.slug)} label={next.title} className="pnext__link" data-cursor="Siguiente">
-          <div className="container pnext__in">
-            <div className="pnext__txt">
-              <Reveal as="p" kind="fade" className="label">
-                Siguiente proyecto · {next.number}
-              </Reveal>
-              <Title as="p" lines={next.titleLines ?? balanceLines(next.title)} size="l" className="pnext__title" />
-              <Reveal kind="up" delay={0.2} className="pnext__go">
-                <span>Ver proyecto</span>
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                  <path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </Reveal>
-            </div>
-            <Picture
-              id={next.cover.image}
-              portraitUntil={860}
-              alt=""
-              reveal="left"
-              ratio="4 / 3"
-              parallax={0.05}
-              sizes="(min-width: 1024px) 44vw, 100vw"
-              position={next.cover.position}
-              className="pnext__pic"
-            />
-          </div>
-        </Link>
-        <div className="container pnext__back">
-          <Link to="/proyectos" label="Proyectos" className="link-u">
-            Volver al listado de proyectos
+      <section className="pnav th-white" data-theme-zone="light" data-section="proyectos" aria-label="Otros proyectos">
+        <div className="container pnav__grid">
+          <Neighbour p={prevProject(p.slug)} dir="prev" />
+          <Link to="/proyectos" label="Proyectos" className="pnav__back btn-line" data-cursor="Proyectos">
+            <span>Todos los proyectos</span>
           </Link>
+          <Neighbour p={nextProject(p.slug)} dir="next" />
         </div>
       </section>
+
+      {open !== null ? (
+        <Lightbox shots={shots} index={open} title={p.title} onIndex={setOpen} onClose={() => setOpen(null)} />
+      ) : null}
     </>
   );
 }

@@ -403,7 +403,7 @@ function scrollsInside(target: EventTarget | null, dy: number): boolean {
 
 function onWheel(e: WheelEvent) {
   const html = document.documentElement;
-  if (e.defaultPrevented || e.ctrlKey || html.classList.contains('menu-open')) return;
+  if (e.defaultPrevented || e.ctrlKey || html.classList.contains('menu-open') || html.classList.contains('lb-open')) return;
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
   if (!dy || scrollsInside(e.target, dy)) return;

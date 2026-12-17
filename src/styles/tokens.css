@@ -72,6 +72,19 @@
   --lg-k: var(--terracotta);
   --lg-rule: var(--black);
 }
+/* Blanco: el "muro de galeria" del portfolio. Las fotos (muchas oscuras o de color fuerte)
+   se leen mejor sobre blanco que sobre el papel gris del resto del sitio. */
+.th-white {
+  --bg: var(--white);
+  --fg: var(--black);
+  --muted: rgba(29, 29, 29, 0.66);
+  --rule: rgba(29, 29, 29, 0.14);
+  --accent: var(--terracotta);
+  --focus: var(--terracotta);
+  --lg-fg: var(--black);
+  --lg-k: var(--terracotta);
+  --lg-rule: var(--black);
+}
 .th-gray {
   --bg: var(--gray);
   --fg: var(--black);
@@ -107,6 +120,7 @@
 }
 
 .th-paper,
+.th-white,
 .th-gray,
 .th-black,
 .th-terra {

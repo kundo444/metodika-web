@@ -21,6 +21,7 @@ export function Picture({
   style,
   cursor,
   portraitUntil,
+  art = true,
   children,
 }: {
   id: string;
@@ -42,11 +43,13 @@ export function Picture({
    * Sin este prop, <id>-p se usa hasta 760 px a ancho completo (direccion de arte de la portada).
    */
   portraitUntil?: number;
+  /** false = siempre la foto original completa (sin el recorte vertical <id>-p en pantallas angostas). */
+  art?: boolean;
   children?: ReactNode;
 }) {
   const m = imageMeta(id);
   // Direccion de arte mobile: si existe un recorte vertical ("<id>-p") se usa en pantallas angostas.
-  const portrait = hasImage(`${id}-p`);
+  const portrait = art && hasImage(`${id}-p`);
   const pMedia = `(max-width: ${portraitUntil ?? 760}px)`;
   const pSizes = portraitUntil ? sizes : '100vw';
   const mid = m.widths.find((w) => w >= 1080) ?? m.widths[m.widths.length - 1];

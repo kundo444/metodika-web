@@ -3,12 +3,12 @@
  * Se importa solo desde scripts/build.mjs: no forma parte del bundle del navegador.
  */
 import { PROJECTS } from './data/projects';
-import { hasImage, srcSet } from './data/images';
+import { hasImage, heroSizes, srcSet } from './data/images';
 import { matchRoute, type Match } from './router/routes';
 import { absoluteUrl, metaFor, organizationJsonLd } from './seo';
 
 export { absoluteUrl, metaFor, organizationJsonLd };
-export { hasImage };
+export { hasImage, heroSizes };
 export const PROJECT_LIST = PROJECTS;
 
 export interface BuildRoute {

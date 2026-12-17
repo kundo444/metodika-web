@@ -24,7 +24,6 @@ export const HOME = {
   featured: {
     label: 'Proyectos destacados',
     title: 'Proyectos',
-    all: 'Ver todos los proyectos',
   },
   studio: {
     label: 'Estudio',

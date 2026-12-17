@@ -22,6 +22,15 @@ export function srcSet(id: string, ext: 'webp' | 'avif'): string {
     .join(', ');
 }
 
+/**
+ * `sizes` de la portada de una ficha (la usan la pagina y la precarga del build).
+ * Apaisada: casi todo el ancho. Vertical: media pantalla en escritorio.
+ */
+export function heroSizes(id: string): string {
+  const m = imageMeta(id);
+  return m.w >= m.h ? '(min-width: 861px) 92vw, 100vw' : '(min-width: 861px) 50vw, 100vw';
+}
+
 /** URL de una variante concreta (para precarga y fallback). */
 export function imageUrl(id: string, width?: number, ext: 'webp' | 'avif' = 'webp'): string {
   const m = imageMeta(id);

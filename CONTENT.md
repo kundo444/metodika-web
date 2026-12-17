@@ -38,7 +38,7 @@ El proyecto 2 se llamaba “Oficinas en antiguo depósito”; por pedido del est
 
 ### Proyectos sumados en octubre de 2026
 Originales en `tools/sources/proyectos-2026/` (no se publican; las versiones web las genera `tools/build_projects_2026.py`).
-Solo se cargó lo que figura en el material recibido; lo demás queda en “A definir” y sin descripción.
+Solo se cargó lo que figura en el material recibido; lo que falta no se muestra (ni dato ni descripción) hasta que el estudio lo mande.
 
 | Proyecto | Material | Datos tomados del material | Falta |
 | --- | --- | --- | --- |

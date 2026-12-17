@@ -101,7 +101,7 @@ await build({
   packages: 'external',
 });
 const data = await import(pathToFileURL(TMP + '/data.mjs').href + '?t=' + Date.now());
-const { routes, metaFor, organizationJsonLd, absoluteUrl, imageSrcSet, hasImage, PROJECT_LIST } = data;
+const { routes, metaFor, organizationJsonLd, absoluteUrl, imageSrcSet, hasImage, heroSizes, PROJECT_LIST } = data;
 
 /* 3) HTML ----------------------------------------------------------------------- */
 const template = readFileSync(join(root, 'index.html'), 'utf8');
@@ -142,11 +142,10 @@ function preloadFor(route) {
   if (!id) return '';
   const tag = (src, media, sizes) =>
     `<link rel="preload" as="image" type="image/avif" imagesrcset="${esc(src)}" imagesizes="${sizes}" media="${media}" fetchpriority="high" />`;
-  // portadas de proyecto: la version -p rige hasta 860 px con los mismos sizes (ver Picture portraitUntil)
-  const cut = route.match.name === 'project' ? 860 : 760;
-  const pSizes = route.match.name === 'project' ? 'max(100vw, 178vh)' : '100vw';
-  const out = [tag(imageSrcSet(id, 'avif', BASE), `(min-width: ${cut + 1}px)`, 'max(100vw, 178vh)')];
-  if (hasImage(id + '-p')) out.push(tag(imageSrcSet(id + '-p', 'avif', BASE), `(max-width: ${cut}px)`, pSizes));
+  // fichas: la portada se ve completa, sin version -p (ver ProjectPage)
+  if (route.match.name === 'project') return tag(imageSrcSet(id, 'avif', BASE), 'all', heroSizes(id));
+  const out = [tag(imageSrcSet(id, 'avif', BASE), '(min-width: 761px)', 'max(100vw, 178vh)')];
+  if (hasImage(id + '-p')) out.push(tag(imageSrcSet(id + '-p', 'avif', BASE), '(max-width: 760px)', '100vw'));
   return out.join('\n    ');
 }
 
